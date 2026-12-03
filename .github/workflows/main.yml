@@ -1,0 +1,47 @@
+
+name: Mantis Short Render
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+
+    steps:
+      - name: Get project
+        uses: actions/checkout@v4
+
+      - name: Extract project ZIP
+        run: |
+          unzip -q mantis-short.zip -d .
+          test -f mantis-short/package.json
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        working-directory: mantis-short
+        run: npm install
+
+      - name: Install Remotion browser
+        working-directory: mantis-short
+        run: npx remotion browser ensure
+
+      - name: Render complete video
+        working-directory: mantis-short
+        run: npm run render
+
+      - name: Upload MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mantis-Final-MP4
+          path: mantis-short/out/video.mp4
+          retention-days: 7
+          
